@@ -20,7 +20,7 @@ rustPlatform.buildRustPackage {
 
   src = modrinth-code;
 
-  cargoHash = lib.fakeHash;
+  cargoHash = "sha256-m0/zDT4JJwJCHUHOMpRTnH+B2d/ECQua0JdBbSLsZB0=";
 
   cargoBuildFlags = [
     "--package"
