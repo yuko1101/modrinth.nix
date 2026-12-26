@@ -11,6 +11,7 @@
   openssl,
   zlib,
   cyrus_sasl,
+  curl,
   modrinth-code,
 }:
 
@@ -53,6 +54,7 @@ rustPlatform.buildRustPackage {
     openssl
     zlib
     cyrus_sasl
+    curl
   ];
 
   env = {
