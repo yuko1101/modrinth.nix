@@ -107,8 +107,8 @@ let
     ${lib.getExe apiCfg.package} --run-background-task migrations
 
     ${lib.optionalString apiCfg.seedDatabase ''
-      cat_count="$(${pkgs.postgresql}/bin/psql "${cfg.database.url}" -tAc "SELECT count(*) FROM public.categories;")"
-      if [ "$cat_count" = "0" ]; then
+      user_count="$(${pkgs.postgresql}/bin/psql "${cfg.database.url}" -tAc "SELECT count(*) FROM public.users;")"
+      if [ "$user_count" = "0" ]; then
         echo "Seeding Labrinth database with initial fixtures..."
         ${pkgs.postgresql}/bin/psql "${cfg.database.url}" -v ON_ERROR_STOP=1 \
           -f "${apiCfg.package}/share/labrinth/fixtures/labrinth-seed-data-202508052143.sql"
