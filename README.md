@@ -93,3 +93,9 @@ nix flake check -L
 # (Website: http://localhost:3000, API: http://localhost:8000, Mailpit: http://localhost:8025)
 nix run .#nixosConfigurations.modrinth-vm.config.system.build.vm
 ```
+
+## License
+
+MIT License — see [LICENSE](./LICENSE).
+(Note: upstream [`modrinth/code`](https://github.com/modrinth/code) is licensed under AGPL-3.0-only.)
+
