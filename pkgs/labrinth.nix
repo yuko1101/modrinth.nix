@@ -1,0 +1,75 @@
+{
+  lib,
+  rustPlatform,
+  pkg-config,
+  cmake,
+  gnumake,
+  perl,
+  nasm,
+  clang,
+  protobuf,
+  openssl,
+  zlib,
+  cyrus_sasl,
+  modrinth-code,
+}:
+
+rustPlatform.buildRustPackage {
+  pname = "labrinth";
+  version = "2.7.0";
+
+  src = modrinth-code;
+
+  cargoHash = lib.fakeHash;
+
+  cargoBuildFlags = [
+    "--package"
+    "labrinth"
+    "--bin"
+    "labrinth"
+  ];
+
+  # Tests require live PostgreSQL, Redis, ClickHouse, Kafka, and Elasticsearch instances.
+  doCheck = false;
+
+  dontUseCmakeConfigure = true;
+
+  nativeBuildInputs = [
+    pkg-config
+    cmake
+    gnumake
+    perl
+    nasm
+    clang
+    protobuf
+    rustPlatform.bindgenHook
+  ];
+
+  buildInputs = [
+    openssl
+    zlib
+    cyrus_sasl
+  ];
+
+  env = {
+    SQLX_OFFLINE = "true";
+    GIT_HASH = modrinth-code.rev or "unknown";
+    RUST_MIN_STACK = "268435456";
+  };
+
+  postInstall = ''
+    mkdir -p $out/share/labrinth
+    cp -r apps/labrinth/assets $out/share/labrinth/assets
+    cp -r apps/labrinth/migrations $out/share/labrinth/migrations
+    cp -r apps/labrinth/fixtures $out/share/labrinth/fixtures
+    cp -r apps/meta-generator/toasty/migrations $out/share/labrinth/minecraft-meta-migrations
+  '';
+
+  meta = {
+    description = "Modrinth backend API server (Labrinth)";
+    homepage = "https://github.com/modrinth/code";
+    license = lib.licenses.agpl3Only;
+    mainProgram = "labrinth";
+    platforms = lib.platforms.linux;
+  };
+}
