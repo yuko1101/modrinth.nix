@@ -39,6 +39,18 @@ rustPlatform.buildRustPackage {
   # to match upstream Labrinth builds without system header conflicts.
   dontCargoUseSystemLibs = true;
 
+  # `blocklist` v1.0.0 downloads domain lists over the network in build.rs unless
+  # DOCS_RS is set. Patch only that vendored crate so other -sys crates still build
+  # normally inside the offline Nix sandbox.
+  postPatch = ''
+    blocklistDir="$NIX_BUILD_TOP/labrinth-2.7.0-vendor/source-registry-0/blocklist-1.0.0"
+    if [ -d "$blocklistDir" ]; then
+      substituteInPlace "$blocklistDir/build.rs" \
+        --replace-fail 'env::var_os("DOCS_RS").is_some()' 'true'
+      printf '{"files":{}}' > "$blocklistDir/.cargo-checksum.json"
+    fi
+  '';
+
   nativeBuildInputs = [
     pkg-config
     cmake
