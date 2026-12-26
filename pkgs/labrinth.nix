@@ -8,6 +8,7 @@
   nasm,
   clang,
   protobuf,
+  jq,
   openssl,
   zlib,
   cyrus_sasl,
@@ -47,7 +48,8 @@ rustPlatform.buildRustPackage {
     if [ -d "$blocklistDir" ]; then
       substituteInPlace "$blocklistDir/build.rs" \
         --replace-fail 'env::var_os("DOCS_RS").is_some()' 'true'
-      printf '{"files":{}}' > "$blocklistDir/.cargo-checksum.json"
+      jq '.files = {}' "$blocklistDir/.cargo-checksum.json" > "$blocklistDir/.cargo-checksum.json.tmp"
+      mv "$blocklistDir/.cargo-checksum.json.tmp" "$blocklistDir/.cargo-checksum.json"
     fi
   '';
 
@@ -59,6 +61,7 @@ rustPlatform.buildRustPackage {
     nasm
     clang
     protobuf
+    jq
     rustPlatform.bindgenHook
   ];
 
