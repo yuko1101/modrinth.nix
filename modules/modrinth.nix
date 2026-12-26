@@ -603,6 +603,11 @@ in
     };
     users.groups.modrinth = lib.mkIf apiCfg.enable { };
 
+    systemd.tmpfiles.rules = lib.mkIf apiCfg.enable [
+      "d /var/lib/modrinth-api 0750 modrinth modrinth -"
+      "d ${apiCfg.localStoragePath} 0750 modrinth modrinth -"
+    ];
+
     services.postgresql = lib.mkIf (apiCfg.enable && cfg.database.createLocally) {
       enable = true;
       ensureDatabases = [

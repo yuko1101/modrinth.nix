@@ -25,19 +25,21 @@ pkgs.testers.runNixOSTest {
   };
 
   testScript = ''
-    machine.start()
-    machine.wait_for_unit("multi-user.target", timeout=300)
+    from datetime import timedelta
 
-    machine.wait_for_unit("postgresql.service")
+    machine.start()
+    machine.wait_for_unit("multi-user.target", timeout=timedelta(seconds=300))
+
+    machine.wait_for_unit("postgresql.target")
     machine.wait_for_unit("redis-modrinth.service")
     machine.wait_for_unit("clickhouse.service")
     machine.wait_for_unit("opensearch.service")
     machine.wait_for_unit("modrinth-temporal.service")
-    machine.wait_for_unit("modrinth-api.service", timeout=180)
-    machine.wait_for_unit("modrinth-website.service", timeout=120)
+    machine.wait_for_unit("modrinth-api.service", timeout=timedelta(seconds=180))
+    machine.wait_for_unit("modrinth-website.service", timeout=timedelta(seconds=120))
 
-    machine.wait_for_open_port(8000, timeout=120)
-    machine.wait_for_open_port(3000, timeout=120)
+    machine.wait_for_open_port(8000, timeout=timedelta(seconds=120))
+    machine.wait_for_open_port(3000, timeout=timedelta(seconds=120))
 
     with subtest("Labrinth API responds to health, tags, and search endpoints"):
       root = machine.succeed("curl -fsS http://127.0.0.1:8000/")
