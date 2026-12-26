@@ -648,12 +648,9 @@ in
       };
     };
 
-    services.mailpit = lib.mkIf cfg.mailpit.enable {
-      enable = true;
-      settings = {
-        MP_SMTP_BIND_ADDR = "127.0.0.1:${toString cfg.mailpit.smtpPort}";
-        MP_UI_BIND_ADDR = "127.0.0.1:${toString cfg.mailpit.webPort}";
-      };
+    services.mailpit.instances.modrinth = lib.mkIf cfg.mailpit.enable {
+      smtp = "127.0.0.1:${toString cfg.mailpit.smtpPort}";
+      listen = "127.0.0.1:${toString cfg.mailpit.webPort}";
     };
 
     systemd.services.modrinth-db-init = lib.mkIf (apiCfg.enable && cfg.database.createLocally) {
@@ -758,7 +755,7 @@ in
         ]
         ++ lib.optional cfg.search.createLocally "opensearch.service"
         ++ lib.optional cfg.temporal.createLocally "modrinth-temporal.service"
-        ++ lib.optional cfg.mailpit.enable "mailpit.service";
+        ++ lib.optional cfg.mailpit.enable "mailpit-modrinth.service";
       requires =
         lib.optionals cfg.database.createLocally [
           "postgresql.service"
