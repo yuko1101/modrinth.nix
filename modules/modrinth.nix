@@ -627,6 +627,8 @@ in
       authentication = lib.mkBefore ''
         host ${cfg.database.name} ${cfg.database.user} 127.0.0.1/32 trust
         host ${cfg.database.name} ${cfg.database.user} ::1/128 trust
+        host postgres ${cfg.database.user} 127.0.0.1/32 trust
+        host postgres ${cfg.database.user} ::1/128 trust
         host ${cfg.database.minecraftMetaName} ${cfg.database.minecraftMetaUser} 127.0.0.1/32 trust
         host ${cfg.database.minecraftMetaName} ${cfg.database.minecraftMetaUser} ::1/128 trust
       '';
