@@ -34,6 +34,10 @@ rustPlatform.buildRustPackage {
 
   dontUseCmakeConfigure = true;
 
+  # Build vendored aws-lc-sys, zstd-sys, and tikv-jemalloc-sys (with profiling)
+  # to match upstream Labrinth builds without system header conflicts.
+  dontCargoUseSystemLibs = true;
+
   nativeBuildInputs = [
     pkg-config
     cmake
@@ -55,13 +59,11 @@ rustPlatform.buildRustPackage {
     SQLX_OFFLINE = "true";
     GIT_HASH = modrinth-code.rev or "unknown";
     RUST_MIN_STACK = "268435456";
+    # Match upstream [profile.release-labrinth] settings while keeping standard release target dir
+    CARGO_PROFILE_RELEASE_OPT_LEVEL = "2";
+    CARGO_PROFILE_RELEASE_LTO = "thin";
+    CARGO_PROFILE_RELEASE_PANIC = "unwind";
   };
-
-  # nixpkgs cargoSetupHook exports AWS_LC_SYS_USE_SYSTEM=1, which conflicts with
-  # openssl in buildInputs. Build vendored aws-lc-sys from source instead.
-  preBuild = ''
-    unset AWS_LC_SYS_USE_SYSTEM
-  '';
 
   postInstall = ''
     mkdir -p $out/share/labrinth
