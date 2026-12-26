@@ -57,6 +57,12 @@ rustPlatform.buildRustPackage {
     RUST_MIN_STACK = "268435456";
   };
 
+  # nixpkgs cargoSetupHook exports AWS_LC_SYS_USE_SYSTEM=1, which conflicts with
+  # openssl in buildInputs. Build vendored aws-lc-sys from source instead.
+  preBuild = ''
+    unset AWS_LC_SYS_USE_SYSTEM
+  '';
+
   postInstall = ''
     mkdir -p $out/share/labrinth
     cp -r apps/labrinth/assets $out/share/labrinth/assets
