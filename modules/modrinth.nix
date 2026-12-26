@@ -656,8 +656,8 @@ in
     systemd.services.modrinth-db-init = lib.mkIf (apiCfg.enable && cfg.database.createLocally) {
       description = "Initialize Modrinth minecraft-meta PostgreSQL schema and seed data";
       wantedBy = [ "multi-user.target" ];
-      after = [ "postgresql.service" ];
-      requires = [ "postgresql.service" ];
+      after = [ "postgresql.target" ];
+      requires = [ "postgresql.target" ];
       serviceConfig = {
         Type = "oneshot";
         RemainAfterExit = true;
@@ -745,7 +745,7 @@ in
       after =
         [ "network.target" ]
         ++ lib.optionals cfg.database.createLocally [
-          "postgresql.service"
+          "postgresql.target"
           "modrinth-db-init.service"
         ]
         ++ lib.optional cfg.redis.createLocally "redis-modrinth.service"
@@ -758,7 +758,7 @@ in
         ++ lib.optional cfg.mailpit.enable "mailpit-modrinth.service";
       requires =
         lib.optionals cfg.database.createLocally [
-          "postgresql.service"
+          "postgresql.target"
           "modrinth-db-init.service"
         ]
         ++ lib.optional cfg.redis.createLocally "redis-modrinth.service"
